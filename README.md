@@ -126,4 +126,4 @@ docs/                  Phase 1 report
 ```
 
 This README covers Phase 1 and will be updated for Phase 2 and Phase 3 once they are done.
-AI assistance (Claude, by Anthropic) was used in developing this project.
+Some help of AI (Claude) was taken while making the project.
