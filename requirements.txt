@@ -1,0 +1,6 @@
+numpy>=1.26
+pytest>=8.0
+tqdm>=4.66
+matplotlib>=3.8
+pillow>=10.0      # GUI icon and optional images
+torch>=2.2

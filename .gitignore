@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Training artifacts (Phase 2)
+checkpoints/
+*.pt
+logs/
+
+# Match results (keep the folder)
+results/*.json
+!results/.gitkeep
+
+# Local assistant files
+AGENTS.md
+.claude/
+
+# Editors / OS
+.DS_Store
+.vscode/
+CLAUDE.md
+ONBOARDING.md
