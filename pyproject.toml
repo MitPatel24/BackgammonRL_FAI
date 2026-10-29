@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bgrl"
+version = "0.1.0"
+description = "BackgammonRL: backgammon engine, baseline agents and TD(lambda) self-play (CS 5100)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "tqdm>=4.66", "pillow>=10.0"]
+
+[project.gui-scripts]
+bgrl-gui = "bgrl.gui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
