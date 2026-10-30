@@ -248,6 +248,19 @@ def test_backgammon_with_checker_in_winners_home():
 def test_backgammon_with_checker_on_bar():
     b = make_board(opp={20: 14}, opp_bar=1)
     assert win_points(b) == 3
+
+
+# Names the rule checklist looks up, covering the same scores as the tests above.
+def test_single_game_scored():
+    assert win_points(make_board(opp={20: 5})) == 1
+
+
+def test_gammon_scored():
+    assert win_points(make_board(opp={20: 10, 13: 5})) == 2
+
+
+def test_backgammon_scored_checker_in_winners_home():
+    assert win_points(make_board(opp={20: 14, 3: 1})) == 3
  
  
 # win_points should refuse to score a game that isn't finished.

@@ -235,6 +235,12 @@ def test_no_legal_move_returns_unchanged_board():
     assert plays[0][0] is not b
 
 
+def test_pass_when_no_legal_move():
+    b = lone_checker(13, blocker(7, 8))
+    results = legal_boards(b, (6, 5))
+    assert len(results) == 1 and np.array_equal(results[0], b)
+
+
 # random play: property test and brute-force oracle
 def _check_result(before, after, dice):
     assert checker_counts(after) == (15, 15)
