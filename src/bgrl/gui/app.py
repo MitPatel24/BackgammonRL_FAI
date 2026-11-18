@@ -10,7 +10,7 @@ from tkinter import messagebox, ttk
 
 import numpy as np
 
-from bgrl.agents import AGENT_NAMES, make_agent
+from bgrl.agents import agent_choices, make_agent
 from bgrl.board import (BAR, OFF, OPP_BAR, OPP_OFF, apply_single_move, flip, initial_board,
                         pip_counts, win_points)
 from bgrl.game import RESULT_NAMES, opening_roll, play_game, roll_dice
@@ -126,8 +126,11 @@ class BackgammonApp:
 
         self.play_settings = ttk.LabelFrame(self.settings_slot, text="Opponent (plays O)", padding=8)
         self.opponent = tk.StringVar(value="heuristic")
-        ttk.Combobox(self.play_settings, textvariable=self.opponent, values=AGENT_NAMES,
-                     state="readonly", width=14).pack(anchor="w")
+        choices = agent_choices()
+        self.opponent_box = ttk.Combobox(self.play_settings, textvariable=self.opponent, values=choices,
+                                         state="readonly", width=36)
+        self.opponent_box.pack(anchor="w", fill=tk.X)
+        self.opponent_box.bind("<<ComboboxSelected>>", self._on_agent_chosen)
         delay_row = ttk.Frame(self.play_settings)
         delay_row.pack(fill=tk.X, pady=(6, 0))
         ttk.Label(delay_row, text="Move delay").pack(side=tk.LEFT)
@@ -144,12 +147,15 @@ class BackgammonApp:
         self.watch_settings = ttk.LabelFrame(self.settings_slot, text="Agents", padding=8)
         self.agent_x = tk.StringVar(value="random")
         self.agent_o = tk.StringVar(value="heuristic")
+        self.watch_boxes = []
         for label, var in (("X (light):", self.agent_x), ("O (dark):", self.agent_o)):
             row = ttk.Frame(self.watch_settings)
             row.pack(fill=tk.X, pady=1)
             ttk.Label(row, text=label, width=9).pack(side=tk.LEFT)
-            ttk.Combobox(row, textvariable=var, values=AGENT_NAMES, state="readonly",
-                         width=12).pack(side=tk.LEFT)
+            box = ttk.Combobox(row, textvariable=var, values=choices, state="readonly", width=28)
+            box.pack(side=tk.LEFT, fill=tk.X, expand=True)
+            box.bind("<<ComboboxSelected>>", self._on_agent_chosen)
+            self.watch_boxes.append(box)
 
         seed_row = ttk.Frame(panel)
         seed_row.pack(fill=tk.X, pady=(8, 0))
@@ -215,6 +221,10 @@ class BackgammonApp:
             w.pack_forget()
         (self.watch_settings if watch else self.play_settings).pack(fill=tk.X)
         (self.watch_controls if watch else self.play_controls).pack(fill=tk.X)
+
+    def _on_agent_chosen(self, _event=None) -> None:
+        """Picking an agent in either mode starts a new game with that choice."""
+        self.new_game()
 
     def new_game(self) -> None:
         self._cancel_job()
