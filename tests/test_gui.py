@@ -159,6 +159,68 @@ def test_rulebook_window_runs_the_checklist(app):
     window.top.destroy()
 
 
+def test_menus_list_pubeval_and_four_networks(monkeypatch, tk_root):
+    import tkinter as tk
+
+    import bgrl.gui.app as app_module
+
+    four = (
+        "td:runs/h40_lam0.7_a0.1_s42/games_030000.pt",
+        "td:runs/h80_lam0.7_a0.1_s42/games_030000.pt",
+        "td:runs/h40_lam0_a0.1_s42/games_030000.pt",
+        "td:runs/h80_lam0_a0.1_s42/games_030000.pt",
+    )
+    monkeypatch.setattr(
+        app_module, "agent_choices", lambda: ("random", "heuristic", "pubeval", *four)
+    )
+    window = tk.Toplevel(tk_root)
+    window.withdraw()
+    gui = app_module.BackgammonApp(window)
+    window.update()
+    try:
+        values = tuple(gui.opponent_box["values"])
+        assert values[:3] == ("random", "heuristic", "pubeval")
+        assert values[3:] == four
+        assert len(four) == 4
+        for box in gui.watch_boxes:
+            assert tuple(box["values"]) == values
+    finally:
+        gui._cancel_job()
+        window.destroy()
+
+
+def test_choosing_an_opponent_starts_a_new_game(app):
+    gui, root = app
+    gui.seed.set("7")
+    gui.opponent.set("heuristic")
+    gui.new_game()
+    gui.log.insert("end", "sentinel")
+    gui.opponent.set("pubeval")
+    gui.opponent_box.event_generate("<<ComboboxSelected>>")
+    root.update()
+    lines = [gui.log.get(i) for i in range(gui.log.size())]
+    assert "sentinel" not in lines
+    assert lines and lines[0].startswith("Seed 7.")
+    assert "pubeval" in lines[0]
+
+
+def test_launcher_starts_the_gui(monkeypatch):
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    import play_backgammon
+
+    monkeypatch.setattr(play_backgammon, "running_in_venv", lambda: True)
+    started = []
+    import bgrl.gui.app as app_module
+    monkeypatch.setattr(app_module, "main", lambda: started.append(True))
+    play_backgammon.main()
+    assert started == [True]
+    assert str((root / "src").resolve()) in [str(Path(p).resolve()) for p in sys.path if p]
+
+
 def test_watch_mode_steps_through_game(app):
     gui, root = app
     gui.mode.set("watch")

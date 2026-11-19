@@ -1,7 +1,8 @@
 """Play N games between two agents and print win rates (95% CI), points and speed.
 
 The first move alternates every game, so first-move advantage cancels out.
-Example: python scripts/run_matches.py --agent1 random --agent2 heuristic --games 10000 --seed 42
+Agents: random, heuristic, pubeval, or td:<path to a saved network>.
+Example: python scripts/run_matches.py --agent1 pubeval --agent2 heuristic --games 2000 --seed 42
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from pathlib import Path
 import numpy as np
 from tqdm import tqdm
 
-from bgrl.agents import AGENT_NAMES, make_agent
+from bgrl.agents import agent_spec, make_agent, safe_agent_filename
 from bgrl.game import play_game
 
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
@@ -111,8 +112,8 @@ def print_report(stats: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--agent1", choices=AGENT_NAMES, default="random")
-    parser.add_argument("--agent2", choices=AGENT_NAMES, default="heuristic")
+    parser.add_argument("--agent1", type=agent_spec, default="random")
+    parser.add_argument("--agent2", type=agent_spec, default="heuristic")
     parser.add_argument("--games", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--save", action="store_true", help="also write results/<agent1>_vs_<agent2>_...json")
@@ -123,7 +124,10 @@ def main() -> None:
     print_report(stats)
     if args.save:
         RESULTS_DIR.mkdir(exist_ok=True)
-        path = RESULTS_DIR / f"{args.agent1}_vs_{args.agent2}_{args.games}g_seed{args.seed}.json"
+        path = RESULTS_DIR / (
+            f"{safe_agent_filename(args.agent1)}_vs_{safe_agent_filename(args.agent2)}"
+            f"_{args.games}g_seed{args.seed}.json"
+        )
         path.write_text(json.dumps(stats, indent=2))
         print(f"saved {path}")
 
