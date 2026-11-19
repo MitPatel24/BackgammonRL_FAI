@@ -70,8 +70,8 @@ check it against the one-position port.
 The `td:` name loads whatever file you pass. A missing file, or a missing network
 module, raises `ValueError` and includes the path. Checkpoints are not in git.
 
-The GUI lists `random`, `heuristic`, `pubeval`, then every `*.pt` file under `runs/`
-and `checkpoints/`, each as `td:<relative path>`. Those saved networks are the trained
+The GUI lists `random`, `heuristic`, `pubeval`, then every `*.pt` file under `models/`,
+`runs/`, and `checkpoints/`, each as `td:<relative path>`. Those saved networks are the trained
 models. Choosing one in Play mode or in Watch mode starts a new game.
 
 ```bash

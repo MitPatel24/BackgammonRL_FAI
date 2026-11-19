@@ -11,7 +11,7 @@ import argparse
 
 import numpy as np
 
-from bgrl.agents import check_agent_name, make_agent
+from bgrl.agents import agent_spec, make_agent
 from bgrl.board import flip, initial_board
 from bgrl.game import play_game
 from bgrl.moves import find_play, format_moves
@@ -20,8 +20,8 @@ from bgrl.render import render
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--agent1", type=check_agent_name, default="random")
-    parser.add_argument("--agent2", type=check_agent_name, default="heuristic")
+    parser.add_argument("--agent1", type=agent_spec, default="random")
+    parser.add_argument("--agent2", type=agent_spec, default="heuristic")
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
 

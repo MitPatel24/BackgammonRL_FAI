@@ -158,16 +158,21 @@ def test_make_agent_pubeval_and_missing_network(tmp_path):
         make_agent(f"td:{checkpoint}")
 
 
-def test_discover_td_agents_and_script_names(tmp_path):
-    from bgrl.agents import check_agent_name, discover_td_agents, safe_agent_filename
+def test_discover_td_agents_and_script_names(tmp_path, monkeypatch):
+    import argparse
 
+    from bgrl.agents import agent_spec, check_agent_name, discover_td_agents, safe_agent_filename
+
+    (tmp_path / "models").mkdir()
     (tmp_path / "runs" / "h40").mkdir(parents=True)
     (tmp_path / "checkpoints" / "nested").mkdir(parents=True)
+    (tmp_path / "models" / "best_td.pt").write_bytes(b"pt")
     (tmp_path / "runs" / "h40" / "games_030000.pt").write_bytes(b"pt")
     (tmp_path / "checkpoints" / "nested" / "net.pt").write_bytes(b"pt")
     (tmp_path / "runs" / "notes.txt").write_text("skip")
     assert discover_td_agents(tmp_path) == (
         "td:checkpoints/nested/net.pt",
+        "td:models/best_td.pt",
         "td:runs/h40/games_030000.pt",
     )
     assert check_agent_name("pubeval") == "pubeval"
@@ -175,3 +180,11 @@ def test_discover_td_agents_and_script_names(tmp_path):
     assert safe_agent_filename("td:runs/h40/games_030000.pt") == "td_runs_h40_games_030000.pt"
     with pytest.raises(ValueError):
         check_agent_name("nope")
+
+    monkeypatch.chdir(tmp_path)
+    assert agent_spec("pubeval") == "pubeval"
+    assert agent_spec("td:models/best_td.pt") == "td:models/best_td.pt"
+    with pytest.raises(argparse.ArgumentTypeError, match="unknown agent"):
+        agent_spec("nope")
+    with pytest.raises(argparse.ArgumentTypeError, match="checkpoint not found"):
+        agent_spec("td:models/missing.pt")

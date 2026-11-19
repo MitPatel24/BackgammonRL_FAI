@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +15,7 @@ from bgrl.agents.random_agent import RandomAgent
 BUILTIN_AGENTS = ("random", "heuristic", "pubeval")
 AGENT_NAMES = BUILTIN_AGENTS
 
-_CHECKPOINT_DIRS = ("runs", "checkpoints")
+_CHECKPOINT_DIRS = ("models", "runs", "checkpoints")
 
 
 def repo_root() -> Path:
@@ -22,7 +23,7 @@ def repo_root() -> Path:
 
 
 def discover_td_agents(root: Path | None = None) -> tuple[str, ...]:
-    """Saved networks under ``runs/`` and ``checkpoints/``, named ``td:<relative path>``."""
+    """Saved networks under ``models/``, ``runs/``, and ``checkpoints/``, named ``td:<relative path>``."""
     root = repo_root() if root is None else Path(root)
     names: list[str] = []
     for folder in _CHECKPOINT_DIRS:
@@ -93,6 +94,17 @@ def make_agent(name: str, rng: np.random.Generator | None = None) -> Agent:
     raise ValueError(f"unknown agent {name!r}; choose from {agent_choices()}")
 
 
+def agent_spec(name: str) -> str:
+    """argparse type: a built-in agent name, or td:<path to an existing .pt file>."""
+    try:
+        check_agent_name(name)
+    except ValueError as err:
+        raise argparse.ArgumentTypeError(str(err)) from None
+    if name.startswith("td:") and not Path(name[3:]).is_file():
+        raise argparse.ArgumentTypeError(f"checkpoint not found: {name[3:]}")
+    return name
+
+
 __all__ = [
     "AGENT_NAMES",
     "BUILTIN_AGENTS",
@@ -101,6 +113,7 @@ __all__ = [
     "PubevalAgent",
     "RandomAgent",
     "agent_choices",
+    "agent_spec",
     "check_agent_name",
     "discover_td_agents",
     "make_agent",

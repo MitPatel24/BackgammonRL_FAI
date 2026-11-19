@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 from tqdm import tqdm
 
-from bgrl.agents import check_agent_name, make_agent, safe_agent_filename
+from bgrl.agents import agent_spec, make_agent, safe_agent_filename
 from bgrl.game import play_game
 
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
@@ -112,8 +112,8 @@ def print_report(stats: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--agent1", type=check_agent_name, default="random")
-    parser.add_argument("--agent2", type=check_agent_name, default="heuristic")
+    parser.add_argument("--agent1", type=agent_spec, default="random")
+    parser.add_argument("--agent2", type=agent_spec, default="heuristic")
     parser.add_argument("--games", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--save", action="store_true", help="also write results/<agent1>_vs_<agent2>_...json")

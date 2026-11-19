@@ -66,7 +66,7 @@ On Windows you can also double-click `play_backgammon.py`.
 - **Rules** button (book icon, or F1): the rule book and the rule checklist.
 
 Agents to choose from: `random`, `heuristic`, and `pubeval`. A saved network appears as
-`td:<path>` when a `.pt` file is under `runs/` or `checkpoints/`. Picking an agent starts a new game.
+`td:<path>` when a `.pt` file is under `models/`, `runs/`, or `checkpoints/`. Picking an agent starts a new game.
 
 ### 4. Run matches from the terminal
 
