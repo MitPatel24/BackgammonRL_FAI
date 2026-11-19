@@ -14,7 +14,7 @@ networks we compare (one baseline + three changes), and their test results.
 | `models/` | The four trained networks A–D (30,000 self-play games each) |
 | `runs/<run>/` | Per configuration: settings (`config.json`), training log, learning curve, 10,000-game test results, figures, `test/results_summary.md`. The intermediate training checkpoints are not included; the final networks are in `models/` |
 | `runs/comparison/at_030000_games/` | A–D side by side: table, learning curves, hidden × λ heatmap |
-| `docs/` | `phase2_3_writeup.md` (problem formulation, method, test plan), `code_guide.md` (every file explained) |
+| `docs/` | `phase2_report.md` (the Phase 2 report: method, setup, results, Phase 3 goals), `code_guide.md` (every file explained) |
 
 ## The four configurations (results: 10,000 test games per opponent)
 
