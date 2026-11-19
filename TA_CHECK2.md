@@ -10,7 +10,7 @@ networks we compare (one baseline + three changes), and their test results.
 |---|---|
 | `src/bgrl/` | Game engine (rules, legal moves, game loop), agents, GUI, and the Phase 2 AI: `td/network.py` (network), `td/train.py` (TD(λ) learning), `agents/td_agent.py` (plays with a network), `agents/pubeval_agent.py` (published benchmark) |
 | `scripts/` | `train_td.py` (train), `evaluate_td.py` (test), `compare_runs.py` (compare), `run_matches.py`, `watch_game.py` |
-| `tests/` | 220 automated tests |
+| `tests/` | Automated tests (`python -m pytest -q`) |
 | `models/` | The four trained networks A–D (30,000 self-play games each) |
 | `runs/<run>/` | Per configuration: settings (`config.json`), training log, learning curve, 10,000-game test results, figures, `test/results_summary.md`. The intermediate training checkpoints are not included; the final networks are in `models/` |
 | `runs/comparison/at_030000_games/` | A–D side by side: table, learning curves, hidden × λ heatmap |
@@ -43,8 +43,8 @@ the best setting longer, tune the learning rate, then the final comparison and r
 python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e .
 ```
-No `pip install -e .` is needed: every script in this folder uses its own `src/` code.
 
 ### 1. The tests (about 1 minute)
 ```bash
@@ -55,22 +55,22 @@ python -m pytest -q
 ```bash
 python play_backgammon.py
 ```
-Choosing an agent in a list starts a new game with it straight away. **Seed:** a number gives the
-same game every time (good for comparing agents on the same dice); blank gives a new game each time.
+The agent lists offer `random`, `heuristic`, `pubeval` and the four trained networks:
+`td:models/A_h40_lam0.7_30k.pt`, `td:models/B_h80_lam0.7_30k.pt`, `td:models/C_h40_lam0_30k.pt`,
+`td:models/D_h80_lam0_30k.pt`. Choosing an agent starts a new game with it straight away.
+**Seed:** a number gives the same game every time (good for comparing agents on the same dice);
+blank gives a new game each time.
 
 **Watch AI vs AI** (two agents play each other):
 1. Click **Watch AI vs AI**.
-2. **X (light):** a baseline agent (random, heuristic or pubeval).
-3. **O (dark):** one of the trained networks `TD A_…`, `TD B_…`, `TD C_…`, `TD D_…`.
-4. The status shows who plays and how many turns this game lasts (both players' turns counted).
-5. **Play** (or the space bar) runs the game; **Delay** sets the speed. **Step >** / **< Back** (or → / ←) go one turn at a time; **|<** / **>|** jump to the start / end.
-6. The end shows who won, and whether it was a single game, a gammon or a backgammon.
-7. To compare agents on the same dice, keep the seed (e.g. 42) and pick another O.
+2. Pick **X (light)**, e.g. `pubeval`, and **O (dark)**, e.g. `td:models/D_h80_lam0_30k.pt`.
+3. **Play** (or the space bar) runs the game; **Step >** / **< Back** (or → / ←) go one turn at a time.
+4. The end shows who won, and whether it was a single game, a gammon or a backgammon.
+5. To compare the four networks on the same dice, keep the seed (e.g. 42) and change O.
 
 **Play vs agent** (you play X, the light checkers, moving from point 24 down to 1):
-1. Click **Play vs agent** and choose the opponent (any agent, e.g. `TD D_h80_lam0_30k`).
-2. Your dice are shown on the board. Click one of your checkers, then one of the highlighted points.
-   Repeat for each die; the turn passes to the agent when your dice are used.
+1. Click **Play vs agent** and choose the opponent, e.g. `td:models/D_h80_lam0_30k.pt`.
+2. Click one of your checkers, then one of the highlighted points; repeat for each die.
 3. To bear off, click the tray on the right. **Undo move** (or Ctrl+Z) takes back a move of the current turn.
 4. **Move delay** sets how fast the agent's moves are shown. **New game** starts again.
 5. **Rules** (or F1) opens the rule book.
