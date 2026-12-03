@@ -1,0 +1,24 @@
+{
+  "run": "h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000",
+  "n_hidden": 80,
+  "alpha": 0.03,
+  "lam": 0.3,
+  "init_range": 0.1,
+  "seed": 42,
+  "target_games": 130000,
+  "save_every": 5000,
+  "log_every": 100,
+  "num_parameters": 16001,
+  "branched_from": {
+    "run": "h80_lam0.3_a0.1_s42",
+    "games": 100000,
+    "checkpoint": "train/games_100000.pt",
+    "alpha": 0.1,
+    "lam": 0.3
+  },
+  "date": "2026-11-16T12:06:25",
+  "python": "3.12.6",
+  "git_commit": "2a2e75e+uncommitted-changes",
+  "numpy": "2.5.4",
+  "torch": "2.14.1+cpu"
+}
