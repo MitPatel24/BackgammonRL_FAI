@@ -1,23 +1,16 @@
-# BackgammonRL
+# BackgammonRL: learning backgammon from self-play with TD(λ)
 
-A backgammon game engine and agents for CS 5100 (Foundations of AI, Northeastern).
-The project's goal is an agent that learns to play backgammon by playing against itself,
-following Gerald Tesauro's TD-Gammon (1992). Phase 1 is a complete, tested game engine,
-baseline agents, the TD-Gammon board encoding, match scripts and a GUI. Phase 2 adds
-pubeval, Tesauro's published benchmark player, and plays a saved network as `td:<path>`.
+CS 5100 Foundations of Artificial Intelligence (Northeastern University), final project.
 
-## What you can do with it
+An agent that learns backgammon **only by playing against itself**, using TD(λ) and a small neural
+network, as in Tesauro's TD-Gammon. It starts from random weights, sees no expert games and has no
+hand-written strategy. After 130,000 self-play games our best network beats **pubeval**, Tesauro's
+published benchmark player, in **60.5%** of 10,000 games.
 
-- **Play backgammon** against a computer agent in a desktop window.
-- **Watch two agents play** each other, move by move.
-- **Run thousands of games** between agents and get win rates with 95% confidence intervals.
-- **Open the rule book**, which shows every rule and a checklist that tests the engine against each one.
+## Getting started
 
-## How to run it
-
-### 1. Install
-
-You need **Python 3.11 or newer** ([python.org](https://www.python.org/downloads/)) and **Git**.
+You need **Python 3.11 or newer** ([python.org](https://www.python.org/downloads/)) and **Git**. We
+used Python 3.12, PyTorch 2.14 (CPU) and NumPy 2.5 on Windows laptops. No GPU is needed.
 
 ```bash
 git clone https://github.com/MitPatel24/BackgammonRL_FAI.git
@@ -31,117 +24,143 @@ Activate the virtual environment:
 |---|---|
 | `.venv\Scripts\activate` | `source .venv/bin/activate` |
 
-Then install the packages:
+Then install the packages (NumPy, PyTorch, Matplotlib, Pillow, tqdm, pytest):
 
 ```bash
 pip install -r requirements.txt
-pip install -e .
+pip install -e .        # optional: the scripts and the GUI also run from src/ without it
 ```
 
-The first install takes a few minutes (PyTorch is a large download).
-On Linux the GUI may also need `sudo apt install python3-tk`.
+- PyTorch is a large download. On Linux you can first run
+  `pip install torch --index-url https://download.pytorch.org/whl/cpu` to get the smaller
+  CPU-only version.
+- The GUI uses Tkinter, which comes with Python on Windows and macOS. On Linux it may need
+  `sudo apt install python3-tk`.
 
-### 2. Check that it works
+Check that everything works (about one minute):
 
 ```bash
-pytest
+python -m pytest -q
 ```
 
-All tests should pass (about 30–60 seconds).
+## How to run
 
-### 3. Play in the GUI
+All commands run from the repository root, with the virtual environment active.
+
+### 1. The GUI: play or watch any agent
 
 ```bash
 python play_backgammon.py
 ```
 
-On Windows you can also double-click `play_backgammon.py`.
+On Windows you can also double-click `play_backgammon.py`. The agent lists offer `random`,
+`heuristic`, `pubeval` and every network in `models/`. Choosing an agent starts a new game.
 
+- **Watch AI vs AI:**
+  1. Pick X (e.g. `pubeval`) and O (e.g. `td:models/E130small_h80_lam0.3_a0.03_130k.pt`).
+  2. **Play** (or the space bar) runs the game. **Step >** / **< Back** (or → / ←) go one turn
+     at a time.
+  3. Type a seed to give different networks the same dice.
 - **Play vs agent:**
-  - You are **X** (the light checkers) and move from point 24 down to 1.
-  - Click one of your checkers, then a highlighted point. The tray on the right bears off.
-  - Ctrl+Z undoes a move.
-  - The **Move delay** slider sets how fast the agent plays.
-- **Watch AI vs AI:** pick two agents, then step with ← → or auto-play with the space bar.
-- **Rules** button (book icon, or F1): the rule book and the rule checklist.
+  - You are X (light checkers) and move from point 24 down to 1.
+  - Click a checker, then a highlighted point. The tray on the right bears off.
+  - Ctrl+Z undoes a move, and the **Move delay** slider sets the agent's speed.
+- **Rules** (book icon or F1) opens the rule book and the rule checklist.
 
-Agents to choose from: `random`, `heuristic`, and `pubeval`. A saved network appears as
-`td:<path>` when a `.pt` file is under `models/`, `runs/`, or `checkpoints/`. Picking an agent starts a new game.
+A step-by-step demo of every network is in [TA_DEMO.md](TA_DEMO.md).
 
-### 4. Run matches from the terminal
+### 2. Matches from the terminal
 
 ```bash
-# 10,000 games between two agents: win rates, points per game, gammons, speed
-python scripts/run_matches.py --agent1 random --agent2 heuristic --games 10000 --seed 42
+# the best network against pubeval, 1,000 games (win rates with 95% CI, points, gammons, speed)
+python scripts/run_matches.py --agent1 td:models/E130small_h80_lam0.3_a0.03_130k.pt --agent2 pubeval --games 1000 --seed 1
 
-# pubeval (the published benchmark) against the hand-written heuristic
-python scripts/run_matches.py --agent1 pubeval --agent2 heuristic --games 2000 --seed 42
+# any two agents: random, heuristic, pubeval or td:<file.pt>
+python scripts/run_matches.py --agent1 td:models/E130small_h80_lam0.3_a0.03_130k.pt --agent2 td:models/A_h40_lam0.7_30k.pt --games 1000 --seed 1
 
-# a saved network against pubeval. The path is whatever training wrote.
-python scripts/run_matches.py --agent1 td:runs/<run>/games_030000.pt --agent2 pubeval --games 10000 --seed 2026
-
-# add --save to also write the results to results/<agent1>_vs_<agent2>_...json
-
-# one game printed turn by turn
-python scripts/watch_game.py --agent1 pubeval --agent2 heuristic --seed 1
+# one game printed turn by turn as an ASCII board
+python scripts/watch_game.py --agent1 pubeval --agent2 td:models/E130small_h80_lam0.3_a0.03_130k.pt --seed 1
 ```
 
-The same `--seed` always gives the same dice, so results can be reproduced exactly.
+The same `--seed` always gives the same dice, so every result can be repeated exactly.
 
-## How it works
+### 3. The Pollack & Blair-style test, short version (3 matches of 200 games, about 25 seconds)
 
-- **Board:** a list of 28 numbers, always seen from the side of the player whose turn it is (points 1–24, both bars, both borne-off counts). After each turn the board is flipped to the other player's view, so every rule is written only once.
-- **Moves:** for each roll the engine lists every legal end position, applying all the rules: blocked points, hitting, entering from the bar, bearing off, using as many dice as possible, and the larger-die rule. An agent only has to pick one of these positions.
-- **Dice:** always random and fair. Agents never influence them.
-- **Scoring:** 1 point for a single win, 2 for a gammon, 3 for a backgammon. There is no doubling cube.
-- **Encoding:** any board can be turned into Tesauro's 198 TD-Gammon inputs (`encoding.py`).
-
-## Agents
-
-| Agent | How it chooses a move |
-|---|---|
-| `random` | Any legal move, at random. The weakest opponent, and a good stress test for the engine |
-| `heuristic` | Scores each move (+2 per hit, −1 per blot, +1 per made point, +0.1 per pip of lead, +0.5 per checker borne off) and plays the best |
-| `pubeval` | Tesauro's 1993 benchmark. 122 hand-tuned features, with one weight vector for races and one for contact |
-| `td:<path>` | A trained value network loaded from that `.pt` file. It plays the legal end position with the highest win probability |
-
-## Results
-
-10,000 games per pairing (`--seed 42`, first move alternating), from `scripts/run_matches.py`:
-
-| Match | Win rate | Points per game |
-|---|---|---|
-| random vs random | 50.7% vs 49.3% | 0.96 vs 0.93 |
-| random vs heuristic | 0.7% vs **99.3%** | 0.01 vs 2.50 |
-
-Two random agents split evenly, which shows the engine is fair. The heuristic agent wins
-almost every game against random.
-
-Pubeval against that heuristic, 2,000 games (`--seed 42`, first move alternating):
-
-| Match | Win rate (95% CI) | Points per game |
-|---|---|---|
-| pubeval vs heuristic | **73.8%** ± 1.9% vs 26.2% | 1.073 vs 0.318 |
-
-Pubeval's net points are +0.754 per game. A trained network is compared with pubeval the
-same way; the command and the reading of that match are in [docs/code_guide.md](docs/code_guide.md).
-
-## Project structure
-
-```
-play_backgammon.py     starts the GUI
-src/bgrl/
-  board.py             board, single moves, scoring
-  moves.py             all legal moves for a roll
-  game.py              plays a full game between two agents
-  encoding.py          board -> Tesauro's 198 inputs
-  agents/              random, heuristic, and pubeval; td:<path> loads a saved network
-  rulebook.py          rule book text and rule checks
-  interactive.py       human turns in the GUI
-  gui/                 the desktop app (Tkinter)
-scripts/               run_matches.py, watch_game.py
-tests/                 automated tests (pytest)
-docs/code_guide.md     pubeval port, and learned agent vs pubeval
+```bash
+python scripts/match200.py demo models/E130small_h80_lam0.3_a0.03_130k.pt demo_runs --matches 3
 ```
 
-Some help of AI (Claude) was taken while making the project.
+The matches have fixed seeds, so they give the same results as the first 3 of the 50 stored in
+`runs/comparison/pubeval_200game_matches/`.
+
+### 4. Train a small network yourself (about 3 minutes)
+
+```bash
+python scripts/train_td.py --games 2000 --save-every 500 --runs-dir demo_runs
+python scripts/evaluate_td.py curve demo_runs/h40_lam0.7_a0.1_s42 --games 200
+```
+
+The second command tests each checkpoint (0, 500, …, 2,000 games) against random, heuristic and
+pubeval. It draws `demo_runs/h40_lam0.7_a0.1_s42/test/learning_curve.png`. `demo_runs/` is
+git-ignored.
+
+## Reproducing our results
+
+**Every result file in this repository** can be rebuilt with the commands below.
+
+- Each training run writes its own folder, `runs/<run>/`. The name holds the settings, e.g.
+  `h80_lam0.3_a0.1_s42` means 80 hidden units, λ 0.3, α 0.1 and seed 42.
+- Training and testing are seeded. The same command on the same setup repeats the same games;
+  tests check this, including that a resumed run equals an uninterrupted one.
+- Intermediate checkpoints (`runs/<run>/train/*.pt`) are not in the repository because of their
+  size. The 15 final networks are in [`models/`](models/).
+- Training takes about 40–50 minutes per 30,000 games and 2–3 hours per 100,000 games on one CPU
+  thread.
+
+**Check without retraining.** The final networks are in `models/`, and the test dice come from
+seed 2026, so a 10,000-game test can be repeated directly. This command takes about 6 minutes and
+gives exactly the stored result for the best network: 6,045 wins out of 10,000 against pubeval,
+with the same gammons and backgammons. Its output is shown under [Sample outputs](#sample-outputs).
+
+```bash
+python scripts/run_matches.py --agent1 td:models/E130small_h80_lam0.3_a0.03_130k.pt --agent2 pubeval --games 10000 --seed 2026
+```
+
+**1. Train** (12 runs; defaults: α 0.1, starting weights ±0.1, a checkpoint every 5,000 games):
+
+```bash
+# Phase 2: hidden units x λ, 30,000 games each
+python scripts/train_td.py --hidden 40 --lam 0.7 --games 30000 --seed 42   # A
+python scripts/train_td.py --hidden 80 --lam 0.7 --games 30000 --seed 42   # B
+python scripts/train_td.py --hidden 40 --lam 0   --games 30000 --seed 42   # C
+python scripts/train_td.py --hidden 80 --lam 0   --games 30000 --seed 42   # D
+# Phase 3: λ between 0 and 0.7 at 80 hidden units
+python scripts/train_td.py --hidden 80 --lam 0.2 --games 30000 --seed 42   # H
+python scripts/train_td.py --hidden 80 --lam 0.3 --games 30000 --seed 42   # E
+python scripts/train_td.py --hidden 80 --lam 0.4 --games 30000 --seed 42   # I
+python scripts/train_td.py --hidden 80 --lam 0.5 --games 30000 --seed 42   # F
+# the two best settings again with a second training seed
+python scripts/train_td.py --hidden 80 --lam 0   --games 30000 --seed 43   # G
+python scripts/train_td.py --hidden 80 --lam 0.3 --games 30000 --seed 43   # E2
+# longer training: continue D and E to 100,000 games in the same run folder
+python scripts/train_td.py --resume runs/h80_lam0_a0.1_s42/train/games_030000.pt --games 100000     # D100
+python scripts/train_td.py --resume runs/h80_lam0.3_a0.1_s42/train/games_030000.pt --games 100000   # E100
+# learning rate: E100 plus 30,000 games, α stays 0.1 (same run) or is lowered to 0.03 (a new branch run)
+python scripts/train_td.py --resume runs/h80_lam0.3_a0.1_s42/train/games_100000.pt --games 130000   # E130same
+python scripts/train_td.py --branch-from runs/h80_lam0.3_a0.1_s42/train/games_100000.pt --alpha 0.03 --games 130000   # E130small
+# matched with Pollack & Blair: 20 hidden units, 100,000 games
+python scripts/train_td.py --hidden 20 --lam 0.3 --games 100000 --seed 42  # H20
+```
+
+The branch run is created as `runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000/`.
+
+**2. Test** each run. `curve` plays 1,000 games per checkpoint and opponent. `final` plays 10,000
+games against random, heuristic, pubeval and the run's own 10,000-game network:
+
+```bash
+python scripts/evaluate_td.py curve runs/h80_lam0.3_a0.1_s42
+python scripts/evaluate_td.py final runs/h80_lam0.3_a0.1_s42 --checkpoint 30000
+python scripts/evaluate_td.py final runs/h80_lam0.3_a0.1_s42 --checkpoint 100000
+python scripts/evaluate_td.py final runs/h80_lam0.3_a0.1_s42 --checkpoint 130000
+# head-to-head matches: name the other networks with --opponents
+python scripts/evaluate_td.py final runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000 --opponents 
