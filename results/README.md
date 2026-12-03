@@ -1,7 +1,9 @@
 # results/
 
-This folder is for match results saved by `scripts/run_matches.py --save` (Phase 1); those files are
-not committed.
+This folder holds match results saved by `scripts/run_matches.py --save`, e.g.
+`results/random_vs_heuristic_10000g_seed42.json`. Those files are not committed.
 
-**The Phase 2 results (training and test results of runs A–D) are in [`runs/`](../runs/).
-Start with [RESULTS.md](../RESULTS.md).**
+**The project's results are in [`runs/`](../runs/):** one folder per training run (12 runs), and
+the comparisons in `runs/comparison/`. Start with **[RESULTS.md](../RESULTS.md)**. It covers all
+15 trained networks, every experiment, the head-to-head matches and the comparison with Pollack &
+Blair.
