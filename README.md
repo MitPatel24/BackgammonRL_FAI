@@ -7,6 +7,94 @@ network, as in Tesauro's TD-Gammon. It starts from random weights, sees no exper
 hand-written strategy. After 130,000 self-play games our best network beats **pubeval**, Tesauro's
 published benchmark player, in **60.5%** of 10,000 games.
 
+## Overview
+
+**The problem.** In backgammon each turn starts with a dice roll, and there are about 10^20
+positions. Searching many moves ahead is expensive because every roll branches, so a strong
+program depends mostly on how well it *judges a position*. Writing that judgement by hand is hard.
+
+**Our approach.** We let the program learn it:
+- A neural network estimates V(s), the probability that the player who just moved wins from
+  position s. It has Tesauro's 198 inputs, one sigmoid hidden layer of 20–80 units and one
+  sigmoid output.
+- On each turn the agent lists every legal end position for the roll and plays the one with the
+  highest V (greedy one-ply search).
+- The same network plays both sides. After every move, TD(λ) moves the network's previous
+  estimate towards its new one; at the end of the game it moves towards the real result (1 for a
+  win, 0 for a loss):
+
+  δ = V(s<sub>t+1</sub>) − V(s<sub>t</sub>),  e ← λ·e + ∇<sub>w</sub>V(s<sub>t</sub>),  w ← w + α·δ·e
+
+**Research question.** Can a TD(λ) agent that starts from random weights beat pubeval, and does it
+learn better than the hill-climbing method of Pollack & Blair (1998) under the same conditions?
+Which settings matter: λ, network size, training length, learning rate?
+
+**Answer in short.**
+- **Yes.** The best network wins 60.5% [59.5–61.4] against pubeval, 81.1% against our
+  hand-written heuristic and 99.8% against a random player (10,000 games each).
+- **Better than hill-climbing.** In Pollack & Blair's own setup (20 hidden units, 100,000 games,
+  200-game matches) our network wins 56.8% against pubeval, against their 40–45%.
+- **What mattered:** λ = 0.3 (best of 0–0.7), training longer, and lowering the learning rate late
+  in training. That last change was worth 3.8 points for the same 30,000 games.
+
+### Features
+
+- **Complete rules engine:** entering from the bar, hitting, blocked points, bearing off, using as
+  many dice as possible and the larger-die rule. It is checked against a brute-force reference
+  implementation and by random-play tests.
+- **TD(λ) self-play trainer** written by us. Each player has its own eligibility trace. PyTorch
+  only holds the network and computes gradients.
+- **Opponents:** random, a hand-written heuristic, pubeval (Tesauro's 1993 benchmark, ported line
+  by line with its published weights), and any trained network (`td:<file.pt>`).
+- **Experiment tools:**
+  - one folder per run, named after its settings;
+  - exact resume after an interruption;
+  - branching a run with a new learning rate;
+  - results are never overwritten silently.
+- **Evaluation:**
+  - 10,000-game tests on fixed dice;
+  - 95% Wilson confidence intervals and two-proportion z-tests;
+  - learning curves and run comparisons;
+  - a Pollack & Blair-style 200-game test.
+- **Desktop GUI** (Tkinter): play against any agent or watch two agents play. It has a rule book
+  and a checklist that tests the engine against every rule.
+- **15 trained networks** in [`models/`](models/), ready to play, and **216 automated tests**.
+
+## Results
+
+10,000 test games against each opponent, on the same dice for every network. Brackets give the 95%
+confidence interval. Net points count a gammon as 2 points and a backgammon as 3.
+
+| Network | What changed | Training games | vs random | vs heuristic | vs pubeval | Net points vs pubeval |
+|---|---|---|---|---|---|---|
+| A (Phase 2 baseline) | 40 hidden, λ 0.7 | 30,000 | 99.7% | 76.4% | 54.2% [53.2–55.2] | −0.025 |
+| D (Phase 2 best) | 80 hidden, λ 0 | 30,000 | 99.7% | 76.4% | 55.4% [54.4–56.4] | +0.055 |
+| E | 80 hidden, λ 0.3 | 30,000 | 99.8% | 78.5% | 55.7% [54.7–56.7] | +0.038 |
+| D100 | D trained longer | 100,000 | 99.6% | 80.6% | 57.9% [56.9–58.9] | +0.090 |
+| E100 | E trained longer | 100,000 | 99.8% | 81.2% | 58.9% [57.9–59.9] | +0.101 |
+| H20 | 20 hidden, λ 0.3 | 100,000 | 99.9% | 79.7% | 57.2% [56.3–58.2] | +0.080 |
+| E130same | E100 + 30,000 games, α stays 0.1 | 130,000 | 99.7% | 79.8% | 56.7% [55.7–57.7] | −0.034 |
+| **E130small (best)** | E100 + 30,000 games, **α lowered to 0.03** | 130,000 | 99.8% | **81.1%** | **60.5% [59.5–61.4]** | +0.093 |
+
+All 15 networks, head-to-head matches and figures: **[RESULTS.md](RESULTS.md)**.
+
+What we found:
+1. **λ 0.3 is best.** At 80 hidden units, averaged over two training seeds, λ 0.3 wins 56.1%
+   against pubeval and λ 0 wins 54.8%. Higher λ does worse: λ 0.5 wins 53.5% and λ 0.7 only 50.0%.
+2. **Training luck is real.** The same settings trained with another seed moved by 0.7–1.3
+   points, as much as a small change of λ. So we repeated the best settings before choosing.
+3. **Training longer helps.** From 30,000 to 100,000 games, λ 0 rose from 55.4% to 57.9% (z = 3.6)
+   and λ 0.3 from 55.7% to 58.9%.
+4. **The learning rate matters most late in training.** 30,000 more games at α 0.1 made E100
+   *worse* (56.7%). The same games at α 0.03 made it the best agent (60.5%; z = 5.4 against α 0.1).
+   Head-to-head it beats E100 in 51.5% of 10,000 games.
+5. **Size matters less.** A network four times smaller (20 hidden units) reached 57.2%, only 1.7
+   points below 80 hidden units.
+6. **Why the net points are small.** Our agents win more often than pubeval, but when they lose
+   they are often backgammoned: 1,101 of E130small's 3,955 losses are backgammons. The likely
+   reason: the network only predicts the chance of winning, so in a lost position it has no reason
+   to save the gammon.
+
 ## Getting started
 
 You need **Python 3.11 or newer** ([python.org](https://www.python.org/downloads/)) and **Git**. We
@@ -163,4 +251,36 @@ python scripts/evaluate_td.py final runs/h80_lam0.3_a0.1_s42 --checkpoint 30000
 python scripts/evaluate_td.py final runs/h80_lam0.3_a0.1_s42 --checkpoint 100000
 python scripts/evaluate_td.py final runs/h80_lam0.3_a0.1_s42 --checkpoint 130000
 # head-to-head matches: name the other networks with --opponents
-python scripts/evaluate_td.py final runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000 --opponents 
+python scripts/evaluate_td.py final runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000 --opponents td:runs/h80_lam0.3_a0.1_s42/train/games_100000.pt td:runs/h80_lam0.3_a0.1_s42/train/games_130000.pt
+```
+
+Each test writes JSON files with every count, figures and a plain-language
+`test/results_summary.md` into the run folder.
+
+**3. Compare** runs at the same number of training games (writes `runs/comparison/at_<N>_games/`):
+
+```bash
+python scripts/compare_runs.py --at 30000 --runs h40_lam0.7_a0.1_s42 h40_lam0_a0.1_s42 h80_lam0.2_a0.1_s42 h80_lam0.3_a0.1_s42 h80_lam0.3_a0.1_s43 h80_lam0.4_a0.1_s42 h80_lam0.5_a0.1_s42 h80_lam0.7_a0.1_s42 h80_lam0_a0.1_s42 h80_lam0_a0.1_s43
+python scripts/compare_runs.py --at 100000 --runs h20_lam0.3_a0.1_s42 h80_lam0.3_a0.1_s42 h80_lam0_a0.1_s42
+python scripts/compare_runs.py --at 130000 --runs h80_lam0.3_a0.1_s42 h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000
+```
+
+**4. The Pollack & Blair-style test** (50 matches of 200 games, several minutes per network). The
+results file is never overwritten, so write to a new folder and compare with
+`runs/comparison/pubeval_200game_matches/`:
+
+```bash
+python scripts/match200.py H20_h20_lam0.3_g100000 models/H20_h20_lam0.3_100k.pt repro
+python scripts/match200.py E100_h80_lam0.3_g100000 models/E100_h80_lam0.3_100k.pt repro
+python scripts/match200.py D100_h80_lam0_g100000 models/D100_h80_lam0_100k.pt repro
+python scripts/match200.py E130small_h80_lam0.3_a0.03_g130000 models/E130small_h80_lam0.3_a0.03_130k.pt repro
+```
+
+**5. The figures of the executive summary** are drawn from the saved results, without playing any
+games:
+
+```bash
+python docs/executive_summary/make_figures.py
+```
+
+Some help of AI (Claude) was taken while making the project.
