@@ -60,6 +60,45 @@ Which settings matter: λ, network size, training length, learning rate?
   and a checklist that tests the engine against every rule.
 - **15 trained networks** in [`models/`](models/), ready to play, and **216 automated tests**.
 
+## Sample outputs
+
+**The GUI in "Watch AI vs AI" mode.** Pubeval (X, light) plays our best network E130small (O, dark).
+The orange dots mark where the last move's checkers landed.
+
+![Our best network playing pubeval in the GUI](docs/images/gui_watch_game.gif)
+
+| Mid-game | End of the game |
+|---|---|
+| ![Mid-game position](docs/images/gui_watch_midgame.png) | ![End of the game: the network wins](docs/images/gui_watch_end.png) |
+
+**Learning and the final comparison** (the figures of our [executive summary](docs/executive_summary/)):
+
+| Learning curve against pubeval (λ 0.3, 80 hidden units) | Our main agents against pubeval, and Pollack & Blair |
+|---|---|
+| ![Learning curve](docs/executive_summary/figures/fig_learning.png) | ![Agents compared](docs/executive_summary/figures/fig_agents.png) |
+
+**A test match from the terminal** (`scripts/run_matches.py`, the best network against pubeval,
+10,000 games on the test dice):
+
+```
+td:models/E130small_h80_lam0.3_a0.03_130k.pt (agent1) vs pubeval (agent2): 10000 games, seed 2026
+First move alternates every game.
+
+                      agent1: td:models/E130small_h80_lam0.3_a0.03_130k.pt       agent2: pubeval
+------------------------------------------------------------------------------------------------
+wins                                    6045                  3955
+win rate (95% CI)           60.45% +/- 0.96%      39.55% +/- 0.96%
+points per game                        0.776                 0.683
+net points per game                   +0.093                -0.093
+single wins                           44.76%                21.83%
+gammon wins                           14.20%                 6.71%
+backgammon wins                        1.49%                11.01%
+wins moving first                       3055                  2010
+------------------------------------------------------------------------------------------------
+average game length:  60.1 turns (both players)
+speed:                30.2 games/s (330.9 s total)
+```
+
 ## Results
 
 10,000 test games against each opponent, on the same dice for every network. Brackets give the 95%
@@ -76,7 +115,7 @@ confidence interval. Net points count a gammon as 2 points and a backgammon as 3
 | E130same | E100 + 30,000 games, α stays 0.1 | 130,000 | 99.7% | 79.8% | 56.7% [55.7–57.7] | −0.034 |
 | **E130small (best)** | E100 + 30,000 games, **α lowered to 0.03** | 130,000 | 99.8% | **81.1%** | **60.5% [59.5–61.4]** | +0.093 |
 
-All 15 networks, head-to-head matches and figures: **[RESULTS.md](results/RESULTS.md)**.
+All 15 networks, head-to-head matches and figures: **[RESULTS.md](RESULTS.md)**.
 
 What we found:
 1. **λ 0.3 is best.** At 80 hidden units, averaged over two training seeds, λ 0.3 wins 56.1%
@@ -94,6 +133,28 @@ What we found:
    they are often backgammoned: 1,101 of E130small's 3,955 losses are backgammons. The likely
    reason: the network only predicts the chance of winning, so in a lost position it has no reason
    to save the gammon.
+
+## How we evaluate
+
+- **Opponents:**
+  - `random`: any legal move;
+  - `heuristic`: our hand-written scoring of hits, blots, made points, pip lead and bearing off;
+  - `pubeval`: Tesauro's benchmark, the usual yardstick in the literature.
+- **Final tests:**
+  - The network is frozen: no learning while testing.
+  - It plays 10,000 games against each opponent with test seed 2026, so every network gets
+    the same dice.
+  - The first move alternates.
+- **Confidence intervals:** win rates come with a 95% Wilson interval, about ±1 point at 10,000
+  games.
+- **"Really better" means a z-test:** a two-proportion z-test with |z| > 1.96. The comparison
+  tables mark runs that are "not clearly different" from the best.
+- **Learning curves:** every checkpoint (every 5,000 games) plays 1,000 games against each
+  opponent. These are noisier (±3 points), so conclusions use the 10,000-game tests.
+- **Training luck:** two settings were trained again with a second seed (43).
+- **Head-to-head matches** of 10,000 games between networks, e.g. E130small against E100.
+- **Pollack & Blair-style test:** 50 separate 200-game matches against pubeval, each with its own
+  fixed seed (`scripts/match200.py`), because they report single 200-game matches.
 
 ## Getting started
 
@@ -274,6 +335,13 @@ python scripts/match200.py H20_h20_lam0.3_g100000 models/H20_h20_lam0.3_100k.pt 
 python scripts/match200.py E100_h80_lam0.3_g100000 models/E100_h80_lam0.3_100k.pt repro
 python scripts/match200.py D100_h80_lam0_g100000 models/D100_h80_lam0_100k.pt repro
 python scripts/match200.py E130small_h80_lam0.3_a0.03_g130000 models/E130small_h80_lam0.3_a0.03_130k.pt repro
+```
+
+**5. The figures of the executive summary** are drawn from the saved results, without playing any
+games:
+
+```bash
+python docs/executive_summary/make_figures.py
 ```
 
 Some help of AI (Claude) was taken while making the project.
