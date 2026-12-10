@@ -1,4 +1,8 @@
-"""Launch the BackgammonRL GUI (double-click this file or run `python play_backgammon.py`)."""
+"""Launch the BackgammonRL GUI (double-click this file or run `python play_backgammon.py`).
+
+Opponents are random, heuristic, pubeval, and any saved network named td:<path>.
+Choosing an agent in the window starts a new game.
+"""
 
 import subprocess
 import sys

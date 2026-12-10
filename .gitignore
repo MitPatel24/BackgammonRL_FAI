@@ -10,7 +10,10 @@ dist/
 # Training artifacts (Phase 2)
 checkpoints/
 *.pt
+# keep the trained networks shared for the GUI and the TA
+!models/*.pt
 logs/
+demo_runs/
 
 # Match results (keep the folder)
 results/*.json

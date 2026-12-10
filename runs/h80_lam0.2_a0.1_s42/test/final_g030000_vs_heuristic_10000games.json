@@ -1,0 +1,52 @@
+{
+  "agent": "td-h80_lam0.2_a0.1_s42-g030000",
+  "opponent": "heuristic",
+  "games": 10000,
+  "seed": 2026,
+  "first_move": "alternating (agent starts even-numbered games)",
+  "wins": 7661,
+  "losses": 2339,
+  "win_rate": 0.7661,
+  "win_rate_ci95": [
+    0.7577019152215603,
+    0.7742937133377723
+  ],
+  "ci_method": "Wilson score interval, 95%",
+  "won": {
+    "single": 4156,
+    "gammon": 2894,
+    "backgammon": 611
+  },
+  "lost": {
+    "single": 1482,
+    "gammon": 432,
+    "backgammon": 425
+  },
+  "points_won": 11777,
+  "points_lost": 3621,
+  "points_per_game": 1.1777,
+  "net_points_per_game": 0.8156,
+  "wins_moving_first": 3874,
+  "wins_moving_second": 3787,
+  "avg_turns_per_game": 61.9931,
+  "seconds": 392.42059949999384,
+  "games_per_second": 25.48286204328108,
+  "run": "h80_lam0.2_a0.1_s42",
+  "games_trained": 30000,
+  "checkpoint": "train/games_030000.pt",
+  "opponent_spec": "heuristic",
+  "settings": {
+    "n_hidden": 80,
+    "lam": 0.2,
+    "alpha": 0.1,
+    "init_range": 0.1,
+    "seed": 42
+  },
+  "provenance": {
+    "date": "2026-11-12T22:09:22",
+    "python": "3.12.6",
+    "git_commit": "2a2e75e+uncommitted-changes",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu"
+  }
+}

@@ -1,16 +1,22 @@
 """Play one game and print every turn as an ASCII board.
 
 X = agent1 (moves 24 -> 1), O = agent2. All moves use X's point numbers; * marks a hit.
-Example: python scripts/watch_game.py --agent1 random --agent2 heuristic --seed 1
+Agents: random, heuristic, pubeval, or td:<path to a saved network>.
+Example: python scripts/watch_game.py --agent1 pubeval --agent2 heuristic --seed 1
 """
 
 from __future__ import annotations
+
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "src"))   # use this repository's src/ (works without pip install -e)
 
 import argparse
 
 import numpy as np
 
-from bgrl.agents import AGENT_NAMES, make_agent
+from bgrl.agents import agent_spec, make_agent
 from bgrl.board import flip, initial_board
 from bgrl.game import play_game
 from bgrl.moves import find_play, format_moves
@@ -19,8 +25,8 @@ from bgrl.render import render
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--agent1", choices=AGENT_NAMES, default="random")
-    parser.add_argument("--agent2", choices=AGENT_NAMES, default="heuristic")
+    parser.add_argument("--agent1", type=agent_spec, default="random")
+    parser.add_argument("--agent2", type=agent_spec, default="heuristic")
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
 
