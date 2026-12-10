@@ -464,8 +464,8 @@ parts and save files.
 |---|---|
 | Dvadash Purani | Move generation, GUI and project setup; TD(λ) self-play trainer, run management, exact resume and branching; learning-rate study and longer training (best agent); the 20-hidden-unit run matched with Pollack & Blair |
 | Mit Patel | Board representation, game loop and scoring; value network and the evaluation module (test matches, Wilson intervals, z-test); the λ study and the long λ 0.3 runs |
-| Claire | Rule book and rule checklist, human-move validation and their tests; TD agent, reporting, comparison tools and figures; comparison of all runs and the final demo guide |
-| Tashwin | Baseline agents, Tesauro input encoding and match scripts; pubeval benchmark agent and GUI agent selection; seed-repeat runs and the Pollack & Blair-style 200-game test |
+| Claire Stanton | Rule book and rule checklist, human-move validation and their tests; TD agent, reporting, comparison tools and figures; comparison of all runs and the final demo guide |
+| Tashwin Sasalu Jagadeesha | Baseline agents, Tesauro input encoding and match scripts; pubeval benchmark agent and GUI agent selection; seed-repeat runs and the Pollack & Blair-style 200-game test |
 
 ## References and acknowledgments
 
