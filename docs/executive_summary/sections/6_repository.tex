@@ -1,0 +1,25 @@
+% Section 6: repository and references
+\begin{summarybox}
+\small
+\textbf{GitHub Repository:}
+\href{https://github.com/MitPatel24/BackgammonRL_FAI}{https://github.com/MitPatel24/BackgammonRL\_FAI}
+
+\smallskip
+\textbf{Key References:}
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \renewcommand{\labelenumi}{[\arabic{enumi}]}
+  \item R. S. Sutton, ``Learning to predict by the methods of temporal differences,''
+    \emph{Machine Learning}, 3(1):9--44, 1988. The TD($\lambda$) learning rule we implement.
+  \item G. Tesauro, ``Temporal difference learning and TD-Gammon,'' \emph{Communications of the
+    ACM}, 38(3):58--68, 1995. Self-play TD learning for backgammon; source of our input encoding.
+  \item J. B. Pollack and A. D. Blair, ``Co-evolution in the successful learning of backgammon
+    strategy,'' \emph{Machine Learning}, 32:225--240, 1998. Hill-climbing baseline (40--45\% vs
+    pubeval) that we match in network size, training length and test.
+  \item G. Tesauro, ``pubeval'' benchmark evaluation function, rec.games.backgammon, 1993,
+    \url{http://www.bkgm.com/rgb/rgb.cgi?view+610}. Our benchmark opponent, ported with its
+    published weights.
+  \item N. Papahristou and I. Refanidis, ``On the design and training of bots to play backgammon
+    variants,'' \emph{Artificial Intelligence Applications and Innovations (AIAI)}, 2012. Reports
+    about +0.6 points per game against pubeval for TD-Gammon, GNU Backgammon and their bot.
+\end{enumerate}
+\end{summarybox}
