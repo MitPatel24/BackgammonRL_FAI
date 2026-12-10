@@ -17,7 +17,7 @@ We trained 12 runs of our TD(λ) self-play agent and saved 15 networks:
 - Net points count a gammon as 2 points and a backgammon as 3.
 - A difference counts as real only if a two-proportion z-test gives |z| > 1.96.
 
-The whole protocol is in [README.md](README.md#how-we-evaluate).
+The whole protocol is in [README.md](../README.md#how-we-evaluate).
 
 ## The best agent
 
@@ -33,23 +33,23 @@ The whole protocol is in [README.md](README.md#how-we-evaluate).
 
 | Network | What changed | Hidden | λ | α | Seed | Training games | vs random | vs heuristic | vs pubeval | Net points vs pubeval | Details |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| A | Phase 2 baseline | 40 | 0.7 | 0.1 | 42 | 30,000 | 99.7% | 76.4% [75.6–77.2] | 54.2% [53.2–55.2] | −0.025 | [summary](runs/h40_lam0.7_a0.1_s42/test/results_summary.md) |
-| B | | 80 | 0.7 | 0.1 | 42 | 30,000 | 99.7% | 73.4% [72.5–74.3] | 50.0% [49.0–50.9] | −0.153 | [summary](runs/h80_lam0.7_a0.1_s42/test/results_summary.md) |
-| C | | 40 | 0 | 0.1 | 42 | 30,000 | 99.9% | 76.7% [75.9–77.5] | 54.3% [53.3–55.3] | +0.026 | [summary](runs/h40_lam0_a0.1_s42/test/results_summary.md) |
-| D | Phase 2 best | 80 | 0 | 0.1 | 42 | 30,000 | 99.7% | 76.4% [75.5–77.2] | 55.4% [54.4–56.4] | +0.055 | [summary](runs/h80_lam0_a0.1_s42/test/results_summary.md) |
-| H | | 80 | 0.2 | 0.1 | 42 | 30,000 | 99.8% | 76.6% [75.8–77.4] | 54.0% [53.0–55.0] | −0.015 | [summary](runs/h80_lam0.2_a0.1_s42/test/results_summary.md) |
-| E | | 80 | 0.3 | 0.1 | 42 | 30,000 | 99.8% | 78.5% [77.7–79.3] | 55.7% [54.7–56.7] | +0.038 | [summary](runs/h80_lam0.3_a0.1_s42/test/results_summary.md) |
-| I | | 80 | 0.4 | 0.1 | 42 | 30,000 | 99.8% | 76.7% [75.8–77.5] | 54.5% [53.5–55.4] | −0.006 | [summary](runs/h80_lam0.4_a0.1_s42/test/results_summary.md) |
-| F | | 80 | 0.5 | 0.1 | 42 | 30,000 | 99.7% | 75.5% [74.6–76.3] | 53.5% [52.5–54.4] | −0.037 | [summary](runs/h80_lam0.5_a0.1_s42/test/results_summary.md) |
-| G | D, seed 43 | 80 | 0 | 0.1 | 43 | 30,000 | 99.7% | 75.3% [74.5–76.2] | 54.1% [53.1–55.1] | +0.028 | [summary](runs/h80_lam0_a0.1_s43/test/results_summary.md) |
-| E2 | E, seed 43 | 80 | 0.3 | 0.1 | 43 | 30,000 | 99.9% | 76.9% [76.1–77.7] | 56.4% [55.5–57.4] | +0.062 | [summary](runs/h80_lam0.3_a0.1_s43/test/results_summary.md) |
-| D100 | D trained longer | 80 | 0 | 0.1 | 42 | 100,000 | 99.6% | 80.6% [79.8–81.4] | 57.9% [56.9–58.9] | +0.090 | [summary](runs/h80_lam0_a0.1_s42/test/results_summary.md) |
-| E100 | E trained longer | 80 | 0.3 | 0.1 | 42 | 100,000 | 99.8% | 81.2% [80.5–82.0] | 58.9% [57.9–59.9] | +0.101 | [summary](runs/h80_lam0.3_a0.1_s42/test/results_summary.md) |
-| H20 | matched with Pollack & Blair | 20 | 0.3 | 0.1 | 42 | 100,000 | 99.9% | 79.7% [78.9–80.5] | 57.2% [56.3–58.2] | +0.080 | [summary](runs/h20_lam0.3_a0.1_s42/test/results_summary.md) |
-| E130same | E100 + 30,000 games, α 0.1 | 80 | 0.3 | 0.1 | 42 | 130,000 | 99.7% | 79.8% [79.0–80.6] | 56.7% [55.7–57.7] | −0.034 | [summary](runs/h80_lam0.3_a0.1_s42/test/results_summary.md) |
-| **E130small** | E100 + 30,000 games, **α 0.03** | 80 | 0.3 | 0.1 → 0.03 | 42 | 130,000 | 99.8% | **81.1%** [80.3–81.9] | **60.5%** [59.5–61.4] | +0.093 | [summary](runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000/test/results_summary.md) |
+| A | Phase 2 baseline | 40 | 0.7 | 0.1 | 42 | 30,000 | 99.7% | 76.4% [75.6–77.2] | 54.2% [53.2–55.2] | −0.025 | [summary](../runs/h40_lam0.7_a0.1_s42/test/results_summary.md) |
+| B | | 80 | 0.7 | 0.1 | 42 | 30,000 | 99.7% | 73.4% [72.5–74.3] | 50.0% [49.0–50.9] | −0.153 | [summary](../runs/h80_lam0.7_a0.1_s42/test/results_summary.md) |
+| C | | 40 | 0 | 0.1 | 42 | 30,000 | 99.9% | 76.7% [75.9–77.5] | 54.3% [53.3–55.3] | +0.026 | [summary](../runs/h40_lam0_a0.1_s42/test/results_summary.md) |
+| D | Phase 2 best | 80 | 0 | 0.1 | 42 | 30,000 | 99.7% | 76.4% [75.5–77.2] | 55.4% [54.4–56.4] | +0.055 | [summary](../runs/h80_lam0_a0.1_s42/test/results_summary.md) |
+| H | | 80 | 0.2 | 0.1 | 42 | 30,000 | 99.8% | 76.6% [75.8–77.4] | 54.0% [53.0–55.0] | −0.015 | [summary](../runs/h80_lam0.2_a0.1_s42/test/results_summary.md) |
+| E | | 80 | 0.3 | 0.1 | 42 | 30,000 | 99.8% | 78.5% [77.7–79.3] | 55.7% [54.7–56.7] | +0.038 | [summary](../runs/h80_lam0.3_a0.1_s42/test/results_summary.md) |
+| I | | 80 | 0.4 | 0.1 | 42 | 30,000 | 99.8% | 76.7% [75.8–77.5] | 54.5% [53.5–55.4] | −0.006 | [summary](../runs/h80_lam0.4_a0.1_s42/test/results_summary.md) |
+| F | | 80 | 0.5 | 0.1 | 42 | 30,000 | 99.7% | 75.5% [74.6–76.3] | 53.5% [52.5–54.4] | −0.037 | [summary](../runs/h80_lam0.5_a0.1_s42/test/results_summary.md) |
+| G | D, seed 43 | 80 | 0 | 0.1 | 43 | 30,000 | 99.7% | 75.3% [74.5–76.2] | 54.1% [53.1–55.1] | +0.028 | [summary](../runs/h80_lam0_a0.1_s43/test/results_summary.md) |
+| E2 | E, seed 43 | 80 | 0.3 | 0.1 | 43 | 30,000 | 99.9% | 76.9% [76.1–77.7] | 56.4% [55.5–57.4] | +0.062 | [summary](../runs/h80_lam0.3_a0.1_s43/test/results_summary.md) |
+| D100 | D trained longer | 80 | 0 | 0.1 | 42 | 100,000 | 99.6% | 80.6% [79.8–81.4] | 57.9% [56.9–58.9] | +0.090 | [summary](../runs/h80_lam0_a0.1_s42/test/results_summary.md) |
+| E100 | E trained longer | 80 | 0.3 | 0.1 | 42 | 100,000 | 99.8% | 81.2% [80.5–82.0] | 58.9% [57.9–59.9] | +0.101 | [summary](../runs/h80_lam0.3_a0.1_s42/test/results_summary.md) |
+| H20 | matched with Pollack & Blair | 20 | 0.3 | 0.1 | 42 | 100,000 | 99.9% | 79.7% [78.9–80.5] | 57.2% [56.3–58.2] | +0.080 | [summary](../runs/h20_lam0.3_a0.1_s42/test/results_summary.md) |
+| E130same | E100 + 30,000 games, α 0.1 | 80 | 0.3 | 0.1 | 42 | 130,000 | 99.7% | 79.8% [79.0–80.6] | 56.7% [55.7–57.7] | −0.034 | [summary](../runs/h80_lam0.3_a0.1_s42/test/results_summary.md) |
+| **E130small** | E100 + 30,000 games, **α 0.03** | 80 | 0.3 | 0.1 → 0.03 | 42 | 130,000 | 99.8% | **81.1%** [80.3–81.9] | **60.5%** [59.5–61.4] | +0.093 | [summary](../runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000/test/results_summary.md) |
 
-All networks start from weights drawn from ±0.1. The model files are in [`models/`](models/README.md).
+All networks start from weights drawn from ±0.1. The model files are in [`models/`](../models/README.md).
 D, D100 and E, E100, E130same share a run folder, because the longer networks continue the same run.
 
 **Ranking against pubeval:**
@@ -149,7 +149,7 @@ Against pubeval our agents win more games, but they lose more points per lost ga
   checkers back for a late hit is the best try to win, and it is exactly what risks a backgammon.
   So the net points (+0.09) are much smaller than the win rate suggests.
 - A network that also predicts gammons would fix this (see
-  [Future enhancements](README.md#future-enhancements)).
+  [Future enhancements](../README.md#future-enhancements)).
 
 The same breakdown for every network is in each run's `test/results_summary.md` and the comparison
 tables.
@@ -182,10 +182,10 @@ of games and H20 in 64.9% (see each run's `test/results_summary.md`).
 
 - **The matched network H20** beats hill-climbing clearly: z = 4.8 against 40% and 3.3 against 45%.
   No match of any of our four agents fell to 45% or below. Details are in
-  [runs/comparison/pubeval_200game_matches/README.md](runs/comparison/pubeval_200game_matches/README.md).
+  [runs/comparison/pubeval_200game_matches/README.md](../runs/comparison/pubeval_200game_matches/README.md).
 - **Strong programs** score about +0.6 points per game against pubeval: TD-Gammon +0.596, GNU
   Backgammon +0.605 (Papahristou & Refanidis, 2012). Ours score +0.09 to +0.10. See
-  [README.md](README.md#comparison-with-published-work).
+  [README.md](../README.md#comparison-with-published-work).
 
 ## Figures
 
@@ -193,35 +193,35 @@ of games and H20 in 64.9% (see each run's `test/results_summary.md`).
 
 | | |
 |---|---|
-| ![Learning curve](docs/executive_summary/figures/fig_learning.png) | ![Agents compared](docs/executive_summary/figures/fig_agents.png) |
+| ![Learning curve](../docs/executive_summary/figures/fig_learning.png) | ![Agents compared](../docs/executive_summary/figures/fig_agents.png) |
 
 **All 30,000-game runs** (1,000 test games per point; the 8 best by win rate against pubeval):
 
-![Learning curves of the 30,000-game runs](runs/comparison/at_030000_games/learning_curves_all_runs.png)
+![Learning curves of the 30,000-game runs](../runs/comparison/at_030000_games/learning_curves_all_runs.png)
 
 **Hidden units × λ at 30,000 games** (win rate against pubeval, averaged over seeds):
 
-![Hidden units x lambda](runs/comparison/at_030000_games/heatmap_hidden_vs_lambda.png)
+![Hidden units x lambda](../runs/comparison/at_030000_games/heatmap_hidden_vs_lambda.png)
 
 **Up to 100,000 games** (D100, E100, H20):
 
-![Learning curves up to 100,000 games](runs/comparison/at_100000_games/learning_curves_all_runs.png)
+![Learning curves up to 100,000 games](../runs/comparison/at_100000_games/learning_curves_all_runs.png)
 
 **Up to 130,000 games** (α stays 0.1 or is lowered to 0.03):
 
-![Learning curves up to 130,000 games](runs/comparison/at_130000_games/learning_curves_all_runs.png)
+![Learning curves up to 130,000 games](../runs/comparison/at_130000_games/learning_curves_all_runs.png)
 
 **Wins and losses by type of the best agent:**
 
-![Win types of E130small](runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000/test/win_types_g130000.png)
+![Win types of E130small](../runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000/test/win_types_g130000.png)
 
 ## Where the files are
 
 - **Comparison tables**, each with the runs side by side, averages over seeds, the best run and the
   runs that are clearly behind it:
-  - [runs/comparison/at_030000_games/comparison_table.md](runs/comparison/at_030000_games/comparison_table.md)
-  - [runs/comparison/at_100000_games/comparison_table.md](runs/comparison/at_100000_games/comparison_table.md)
-  - [runs/comparison/at_130000_games/comparison_table.md](runs/comparison/at_130000_games/comparison_table.md)
+  - [runs/comparison/at_030000_games/comparison_table.md](../runs/comparison/at_030000_games/comparison_table.md)
+  - [runs/comparison/at_100000_games/comparison_table.md](../runs/comparison/at_100000_games/comparison_table.md)
+  - [runs/comparison/at_130000_games/comparison_table.md](../runs/comparison/at_130000_games/comparison_table.md)
 - **Every run folder** `runs/<run>/` holds:
   - `config.json`: the settings, library versions, and any resume or branch;
   - `train/train_log.csv` and `td_error.png`: the training log;
@@ -230,7 +230,7 @@ of games and H20 in 64.9% (see each run's `test/results_summary.md`).
   - `test/win_types_g*.png` and `test/weights_heatmap_g*.png`: what the hidden units look at;
   - `test/results_summary.md`: everything in words.
 - **The H20 run's log**, explaining why it was made and how it went:
-  [runs/h20_lam0.3_a0.1_s42/RUN_LOG.md](runs/h20_lam0.3_a0.1_s42/RUN_LOG.md).
-- **The trained networks:** [models/README.md](models/README.md). They can be played in the GUI;
-  see [TA_DEMO.md](TA_DEMO.md).
-- **How to rebuild every file:** [README.md](README.md#reproducing-our-results).
+  [runs/h20_lam0.3_a0.1_s42/RUN_LOG.md](../runs/h20_lam0.3_a0.1_s42/RUN_LOG.md).
+- **The trained networks:** [models/README.md](../models/README.md). They can be played in the GUI;
+  see [TA_DEMO.md](../TA_DEMO.md).
+- **How to rebuild every file:** [README.md](../README.md#reproducing-our-results).

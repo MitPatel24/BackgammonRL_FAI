@@ -76,7 +76,7 @@ confidence interval. Net points count a gammon as 2 points and a backgammon as 3
 | E130same | E100 + 30,000 games, α stays 0.1 | 130,000 | 99.7% | 79.8% | 56.7% [55.7–57.7] | −0.034 |
 | **E130small (best)** | E100 + 30,000 games, **α lowered to 0.03** | 130,000 | 99.8% | **81.1%** | **60.5% [59.5–61.4]** | +0.093 |
 
-All 15 networks, head-to-head matches and figures: **[RESULTS.md](RESULTS.md)**.
+All 15 networks, head-to-head matches and figures: **[RESULTS.md](results/RESULTS.md)**.
 
 What we found:
 1. **λ 0.3 is best.** At 80 hidden units, averaged over two training seeds, λ 0.3 wins 56.1%

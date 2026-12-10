@@ -125,7 +125,7 @@ Final tests: 10,000 games per opponent, after 30,000 training games. Reproduce w
 **Training cost.** 43–52 minutes of computing per 30,000-game run (about 10–15 games per second on
 one core of an Intel Core Ultra 5 125H; times exclude periods when the laptop slept).
 
-All result files, figures and per-run summaries are in `runs/`; [RESULTS.md](../RESULTS.md) shows
+All result files, figures and per-run summaries are in `runs/`; [RESULTS.md](../results/RESULTS.md) shows
 them on one page.
 
 ## 6. Observations
