@@ -1,7 +1,7 @@
 # BackgammonRL: Phase 2 Report
 
 *CS 5100 Foundations of AI, Northeastern University. Check-in 2.*
-*Team: (add names)*
+**
 
 ## 1. Goal
 
