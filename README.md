@@ -7,6 +7,12 @@ network, as in Tesauro's TD-Gammon. It starts from random weights, sees no exper
 hand-written strategy. After 130,000 self-play games our best network beats **pubeval**, Tesauro's
 published benchmark player, in **60.5%** of 10,000 games.
 
+**Contents:** [Overview](#overview) · [Sample outputs](#sample-outputs) · [Results](#results) ·
+[How we evaluate](#how-we-evaluate) · [Comparison with published work](#comparison-with-published-work) ·
+[Getting started](#getting-started) · [How to run](#how-to-run) ·
+[Reproducing our results](#reproducing-our-results) · [Directory structure](#directory-structure) ·
+[Future enhancements](#future-enhancements) · [Team](#team) · [References and acknowledgments](#references-and-acknowledgments)
+
 ## Overview
 
 **The problem.** In backgammon each turn starts with a dice roll, and there are about 10^20
@@ -71,12 +77,6 @@ The orange dots mark where the last move's checkers landed.
 |---|---|
 | ![Mid-game position](docs/images/gui_watch_midgame.png) | ![End of the game: the network wins](docs/images/gui_watch_end.png) |
 
-**Learning and the final comparison** (the figures of our [executive summary](docs/executive_summary/)):
-
-| Learning curve against pubeval (λ 0.3, 80 hidden units) | Our main agents against pubeval, and Pollack & Blair |
-|---|---|
-| ![Learning curve](docs/executive_summary/figures/fig_learning.png) | ![Agents compared](docs/executive_summary/figures/fig_agents.png) |
-
 **A test match from the terminal** (`scripts/run_matches.py`, the best network against pubeval,
 10,000 games on the test dice):
 
@@ -115,7 +115,7 @@ confidence interval. Net points count a gammon as 2 points and a backgammon as 3
 | E130same | E100 + 30,000 games, α stays 0.1 | 130,000 | 99.7% | 79.8% | 56.7% [55.7–57.7] | −0.034 |
 | **E130small (best)** | E100 + 30,000 games, **α lowered to 0.03** | 130,000 | 99.8% | **81.1%** | **60.5% [59.5–61.4]** | +0.093 |
 
-All 15 networks, head-to-head matches and figures: **[RESULTS.md](RESULTS.md)**.
+All 15 networks, head-to-head matches and figures: **[RESULTS.md](results/RESULTS.md)**.
 
 What we found:
 1. **λ 0.3 is best.** At 80 hidden units, averaged over two training seeds, λ 0.3 wins 56.1%
@@ -133,6 +133,30 @@ What we found:
    they are often backgammoned: 1,101 of E130small's 3,955 losses are backgammons. The likely
    reason: the network only predicts the chance of winning, so in a lost position it has no reason
    to save the gammon.
+
+### Result figures
+
+**Learning curves up to 100,000 games.** Win rate against each opponent at every checkpoint (every
+5,000 training games, 1,000 test games per point). All three networks pass pubeval (the dashed 50%
+line) at about 20,000 games and keep improving slowly after that. The 20-hidden-unit network (blue)
+keeps up with the 80-hidden-unit ones.
+
+![Learning curves of H20, E100 and D100 up to 100,000 games](runs/comparison/at_100000_games/learning_curves_all_runs.png)
+
+**The λ study at 30,000 games.** Win rate against pubeval for each pair of hidden units and λ
+(averaged over seeds where a setting was trained twice). λ 0.3 is best; λ 0.7 is worst at 80 hidden
+units.
+
+![Win rate against pubeval for hidden units x lambda](runs/comparison/at_030000_games/heatmap_hidden_vs_lambda.png)
+
+**How the best network wins and loses.** E130small's 10,000-game tests split into single, gammon
+and backgammon wins (blue, right) and losses (red, left). Against pubeval it wins most games but
+loses 1,101 by backgammon, which is why its net points stay small.
+
+![Wins and losses by type of E130small](runs/h80_lam0.3_a0.03_s42_from-h80_lam0.3_a0.1_s42-g100000/test/win_types_g130000.png)
+
+More figures (all 30,000-game runs, and the α 0.1 vs α 0.03 curves up to 130,000 games) are in
+[results/RESULTS.md](results/RESULTS.md#figures).
 
 ## How we evaluate
 
@@ -155,6 +179,38 @@ What we found:
 - **Head-to-head matches** of 10,000 games between networks, e.g. E130small against E100.
 - **Pollack & Blair-style test:** 50 separate 200-game matches against pubeval, each with its own
   fixed seed (`scripts/match200.py`), because they report single 200-game matches.
+
+## Comparison with published work
+
+**Matched comparison: Pollack & Blair (1998).** They trained the same kind of network (20 hidden
+units, 100,000 self-play games) by hill-climbing instead of TD learning, and reported 200-game
+matches against pubeval.
+
+| Agent | Learning | Hidden units | Training games | Win rate vs pubeval (200-game matches) |
+|---|---|---|---|---|
+| Pollack & Blair (1998) | hill-climbing | 20 | 100,000 | **40%** (about 45% for their best players) |
+| **H20 (ours)** | TD(λ) | 20 | 100,000 | **56.8%** [55.8–57.8]; lowest of 50 matches 50.5% |
+| E100 (ours) | TD(λ) | 80 | 100,000 | 59.4% [58.4–60.3] |
+| E130small (ours) | TD(λ) | 80 | 130,000 | 60.5% [59.5–61.4] |
+
+With the same network size, training length and test, the main remaining difference is the
+learning method. The gap is far larger than test luck: z = 4.8 against 40% and 3.3 against 45%.
+None of our 200 matches (four agents × 50) fell to 45% or below. Other differences remain: our
+encoding has 198 inputs and theirs 197, and endgame handling differs. Details:
+[runs/comparison/pubeval_200game_matches/README.md](runs/comparison/pubeval_200game_matches/README.md).
+
+**Context: strong programs.** Papahristou & Refanidis (2012) report these net points per game
+against pubeval:
+- TD-Gammon: +0.596
+- GNU Backgammon: +0.605
+- their Portes-1: +0.603
+
+Ours reach about +0.09 to +0.10. Those programs use expert input features, outputs for gammons,
+deeper search and far longer training. This comparison is context, not a matched test.
+
+**TD-Gammon (Tesauro).** It showed that self-play TD learning can reach expert level, and we follow
+its method and input encoding. Tesauro's own papers measure it against the Gammontool program and
+human experts, not pubeval, so apart from the figure above we compare with it only qualitatively.
 
 ## Getting started
 
@@ -337,11 +393,96 @@ python scripts/match200.py D100_h80_lam0_g100000 models/D100_h80_lam0_100k.pt re
 python scripts/match200.py E130small_h80_lam0.3_a0.03_g130000 models/E130small_h80_lam0.3_a0.03_130k.pt repro
 ```
 
-**5. The figures of the executive summary** are drawn from the saved results, without playing any
-games:
+## Directory structure
 
-```bash
-python docs/executive_summary/make_figures.py
 ```
+BackgammonRL_FAI/
+├── play_backgammon.py        starts the GUI (restarts itself with .venv if needed)
+├── README.md                 this file
+├── TA_DEMO.md                step-by-step demo of the final project
+├── requirements.txt          packages; pyproject.toml makes src/ installable (pip install -e .)
+├── src/bgrl/
+│   ├── board.py              board as 28 numbers from the mover's view, flip, single moves, scoring
+│   ├── moves.py              every legal end position for a roll (all whole-turn rules)
+│   ├── game.py               plays a full game between two agents
+│   ├── encoding.py           board -> Tesauro's 198 network inputs
+│   ├── td/network.py         value network: 198 -> hidden (sigmoid) -> 1 (sigmoid), save/load
+│   ├── td/train.py           TD(λ) self-play trainer, one eligibility trace per player
+│   ├── agents/               random, heuristic, pubeval (+ its published weights), td_agent (plays a network)
+│   ├── evaluation.py         test matches, Wilson intervals, two-proportion z-test
+│   ├── experiments.py        run names and folders, test seed, never-overwrite saving, provenance
+│   ├── reporting.py          learning-curve CSV, results_summary.md, comparison tables
+│   ├── plots.py              all figures (PNG 300 dpi + PDF)
+│   ├── rulebook.py           rule book text and one engine check per rule
+│   ├── interactive.py        human turns in the GUI, checked against the legal moves
+│   ├── render.py             ASCII board for the terminal
+│   └── gui/                  Tkinter app, board geometry, colours, rule book window
+├── scripts/
+│   ├── train_td.py           train a network: new run, --resume or --branch-from
+│   ├── evaluate_td.py        test a run: learning curve (curve) or 10,000-game tests (final)
+│   ├── compare_runs.py       compare runs at the same number of training games
+│   ├── match200.py           Pollack & Blair-style test: 50 separate 200-game matches
+│   ├── run_matches.py        N games between any two agents
+│   └── watch_game.py         one game printed turn by turn
+├── models/                   the 15 trained networks (.pt) and their results (README.md)
+├── runs/
+│   ├── <run>/                one folder per training run (12): config.json, train/ (log, TD-error
+│   │                         figure), test/ (learning curve, 10,000-game results, figures, results_summary.md)
+│   └── comparison/           runs side by side at 30,000 / 100,000 / 130,000 games, and the Pollack & Blair test
+├── docs/
+│   ├── images/               GUI screenshots and GIF
+│   ├── code_guide.md         the pubeval port, and how a trained network is compared with it
+│   └── phase2_report.md      Phase 2 report
+├── tests/                    216 pytest tests, including a brute-force move-generation reference
+├── results/RESULTS.md        all results: 15 networks, comparisons, head-to-head, Pollack & Blair
+└── TA_CHECK2.md              Phase 2 check-in guide
+```
+
+The code is split so that each part can be tested on its own. The engine (`board`, `moves`,
+`game`) knows nothing about learning. Agents only choose among the legal end positions they are
+given. The learner (`td/`) sees boards only through `encoding`. The scripts only connect these
+parts and save files.
+
+## Future enhancements
+
+- **Two-ply search:** look one roll ahead (averaging over the 21 possible rolls) when choosing a
+  move, as later versions of TD-Gammon did.
+- **Gammon-aware outputs:** predict gammons and backgammons too, so the agent plays for points and
+  saves the gammon in lost positions. This is our largest weakness against pubeval.
+- **A learning-rate schedule from the start**, since lowering α late in training gave our best
+  result.
+- **Longer training and more seeds** for every setting, to separate small effects from training
+  luck.
+- **The doubling cube** and match play.
+- **Faster self-play:** evaluate all candidate moves in one batch, and train several seeds in
+  parallel.
+- **Stronger benchmarks**, such as GNU Backgammon.
+
+## Team
+
+| Member | Main contributions |
+|---|---|
+| Dvadash Purani | Move generation, GUI and project setup; TD(λ) self-play trainer, run management, exact resume and branching; learning-rate study and longer training (best agent); the 20-hidden-unit run matched with Pollack & Blair |
+| Mit Patel | Board representation, game loop and scoring; value network and the evaluation module (test matches, Wilson intervals, z-test); the λ study and the long λ 0.3 runs |
+| Claire | Rule book and rule checklist, human-move validation and their tests; TD agent, reporting, comparison tools and figures; comparison of all runs and the final demo guide |
+| Tashwin | Baseline agents, Tesauro input encoding and match scripts; pubeval benchmark agent and GUI agent selection; seed-repeat runs and the Pollack & Blair-style 200-game test |
+
+## References and acknowledgments
+
+1. R. S. Sutton, "Learning to predict by the methods of temporal differences," *Machine Learning*
+   3(1):9–44, 1988. The TD(λ) learning rule.
+2. G. Tesauro, "Temporal difference learning and TD-Gammon," *Communications of the ACM*
+   38(3):58–68, 1995. Self-play TD learning for backgammon, and the 198-input encoding.
+3. J. B. Pollack and A. D. Blair, "Co-evolution in the successful learning of backgammon strategy,"
+   *Machine Learning* 32:225–240, 1998. The hill-climbing result we match.
+4. G. Tesauro, pubeval benchmark evaluation function, rec.games.backgammon, 1993:
+   <http://www.bkgm.com/rgb/rgb.cgi?view+610>. Our benchmark opponent, ported with its published
+   weights.
+5. N. Papahristou and I. Refanidis, "On the design and training of bots to play backgammon
+   variants," *Artificial Intelligence Applications and Innovations (AIAI)*, 2012. Points per game
+   against pubeval for TD-Gammon, GNU Backgammon and their bot.
+
+Thanks to the CS 5100 instructor and teaching assistants for their guidance and feedback at the
+project check-ins.
 
 Some help of AI (Claude) was taken while making the project.
