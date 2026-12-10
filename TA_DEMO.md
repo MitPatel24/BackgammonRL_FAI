@@ -23,7 +23,7 @@ This repo holds the whole project: the code, all 15 trained networks, and every 
 | `models/`          | All 15 trained networks, with their results: `models/README.md`                                                                                                                                                                                                  |
 | `runs/<run>/`      | One folder per training run (12 runs). Each has its settings (`config.json`), training log, learning curve, 10,000-game test results, figures and `test/results_summary.md`. The intermediate checkpoints are not included; the final networks are in `models/`. |
 | `runs/comparison/` | Runs side by side at 30,000 / 100,000 / 130,000 games (`at_*_games/`), and the comparison with Pollack & Blair (`pubeval_200game_matches/`)                                                                                                                      |
-| `docs/`            | `executive_summary/` (the final summary: LaTeX source and figures), `images/` (GUI screenshots), `code_guide.md` (the pubeval port and how a trained network is compared with it), `phase2_report.md`                                                            |
+| `docs/`            | `images/` (GUI screenshots), `code_guide.md` (the pubeval port and how a trained network is compared with it), `phase2_report.md`                                                            |
 
 ## How every network did (10,000 test games per opponent)
 
@@ -195,8 +195,7 @@ It gives the same match results as the full 50-match test stored in
   - `runs/comparison/at_130000_games/comparison_table.md`: E130same vs E130small.
   - Each comparison folder also has `learning_curves_all_runs.png`.
 - Pollack & Blair: `runs/comparison/pubeval_200game_matches/README.md`.
-- Each run: `runs/<run>/test/results_summary.md`, `learning_curve.png`, `win_types_g*.png`,
-  `weights_heatmap_g*.png`.
+- Each run: `runs/<run>/test/results_summary.md`, `learning_curve.png`, `win_types_g*.png`.
 
 ### 6. Live training demo (about 3 minutes)
 

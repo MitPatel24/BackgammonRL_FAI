@@ -85,7 +85,7 @@ python scripts/watch_game.py --agent1 td:models/D_h80_lam0_30k.pt --agent2 pubev
 
 ### 4. The saved results
 - `runs/comparison/at_030000_games/comparison_table.md`, `learning_curves_all_runs.png`, `heatmap_hidden_vs_lambda.png`
-- each run: `runs/<run>/test/results_summary.md`, `learning_curve.png`, `win_types_g030000.png`, `weights_heatmap_g030000.png`
+- each run: `runs/<run>/test/results_summary.md`, `learning_curve.png`, `win_types_g030000.png`
 
 ### 5. Live training demo (about 3 minutes)
 ```bash

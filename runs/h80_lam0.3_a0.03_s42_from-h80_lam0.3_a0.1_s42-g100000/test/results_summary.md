@@ -82,4 +82,3 @@ S / G / B = single / gammon / backgammon (worth 1 / 2 / 3 points).
 | `test/learning_curve.csv`, `.png` | every checkpoint vs each opponent |
 | `test/final_gNNNNNN_vs_<opponent>_<N>games.json` | one final test (all counts and rates) |
 | `test/win_types_gNNNNNN.png` | wins and losses split by single / gammon / backgammon |
-| `test/weights_heatmap_gNNNNNN.png` | what the hidden units look at on the board |

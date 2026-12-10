@@ -189,12 +189,6 @@ of games and H20 in 64.9% (see each run's `test/results_summary.md`).
 
 ## Figures
 
-**Learning against pubeval, and the main agents compared** (the executive summary figures):
-
-| | |
-|---|---|
-| ![Learning curve](../docs/executive_summary/figures/fig_learning.png) | ![Agents compared](../docs/executive_summary/figures/fig_agents.png) |
-
 **All 30,000-game runs** (1,000 test games per point; the 8 best by win rate against pubeval):
 
 ![Learning curves of the 30,000-game runs](../runs/comparison/at_030000_games/learning_curves_all_runs.png)
@@ -227,7 +221,7 @@ of games and H20 in 64.9% (see each run's `test/results_summary.md`).
   - `train/train_log.csv` and `td_error.png`: the training log;
   - `test/learning_curve.csv/.png`: the learning curve;
   - `test/final_gNNNNNN_vs_<opponent>_10000games.json`: every count of each 10,000-game test;
-  - `test/win_types_g*.png` and `test/weights_heatmap_g*.png`: what the hidden units look at;
+  - `test/win_types_g*.png`: wins and losses split by single / gammon / backgammon;
   - `test/results_summary.md`: everything in words.
 - **The H20 run's log**, explaining why it was made and how it went:
   [runs/h20_lam0.3_a0.1_s42/RUN_LOG.md](../runs/h20_lam0.3_a0.1_s42/RUN_LOG.md).

@@ -276,11 +276,4 @@ python scripts/match200.py D100_h80_lam0_g100000 models/D100_h80_lam0_100k.pt re
 python scripts/match200.py E130small_h80_lam0.3_a0.03_g130000 models/E130small_h80_lam0.3_a0.03_130k.pt repro
 ```
 
-**5. The figures of the executive summary** are drawn from the saved results, without playing any
-games:
-
-```bash
-python docs/executive_summary/make_figures.py
-```
-
 Some help of AI (Claude) was taken while making the project.
